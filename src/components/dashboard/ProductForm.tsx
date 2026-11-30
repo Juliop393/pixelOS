@@ -277,7 +277,7 @@ export default function ProductForm({
       <section className={`${styles.formCard} ${styles.productFormCard}`}>
         <div className={styles.formHeading}>
           <span>{referenceOnly ? "01" : "04"}</span>
-          <div><h2>{referenceOnly ? "Referencia visual" : "Imagen de referencia"}</h2><p>{referenceOnly ? "La imagen que ayudará a PixelFM a mantener tu producto y estilo." : "Opcional · Ayuda a respetar producto y marca."}</p></div>
+          <div><h2>{referenceOnly ? "Referencia visual (opcional)" : "Imagen de referencia"}</h2><p>{referenceOnly ? "Puedes empezar solo con tu idea, sin subir una foto." : "Opcional · Ayuda a respetar producto y marca."}</p></div>
         </div>
 
         <input
