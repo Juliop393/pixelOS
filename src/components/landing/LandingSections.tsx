@@ -7,6 +7,8 @@ import SessionCta from "./SessionCta"
 import { CookiePreferencesLink } from "@/components/MetaPixel"
 import { Logo } from "./LandingNav"
 import { CREDIT_RATES, SUBSCRIPTION_PLANS, formatPrice } from "@/lib/pricing-plans"
+import { CHRISTMAS_MODE } from "@/lib/seasonal"
+import seasonal from "@/components/seasonal/Christmas.module.css"
 import { PRICING_NEXT_PATH, authPath } from "@/lib/auth-next"
 import { ANGLES, FAQS, MEDIA, posterOf } from "./landing-data"
 import s from "./Landing.module.css"
@@ -186,14 +188,20 @@ export function PricingSection() {
   return (
     <section id="precios" className={s.section} aria-labelledby="pricing-title">
       <header className={s.intro} data-reveal>
-        <span className={s.kicker}>PRECIOS SIMPLES</span>
+        <span className={`${s.kicker} ${CHRISTMAS_MODE ? seasonal.festiveKicker : ""}`}>{CHRISTMAS_MODE ? "EDICIÓN NAVIDAD · PRECIOS SIMPLES" : "PRECIOS SIMPLES"}</span>
         <h2 id="pricing-title">Empieza pequeño. <em>Crece cuando quieras.</em></h2>
         <p>Todos los planes incluyen Modo Simple, Modo Pro, PixelIA, imagen, Video Rápido y Video Premium. Cambia cuánto produces, no lo que puedes hacer.</p>
+        {CHRISTMAS_MODE && <p className={seasonal.festiveLead}>Prepara tus anuncios de temporada con todo incluido, desde el primer plan.</p>}
       </header>
 
       <div className={s.plans}>
         {SUBSCRIPTION_PLANS.map((plan, index) => (
-          <article key={plan.id} className={`${s.plan} ${plan.recommended ? s.planFeatured : ""}`} data-reveal style={delay(index * 80)}>
+          <article
+            key={plan.id}
+            className={[s.plan, plan.recommended && s.planFeatured, CHRISTMAS_MODE && seasonal.festivePlan, CHRISTMAS_MODE && plan.recommended && seasonal.festiveFeatured].filter(Boolean).join(" ")}
+            data-reveal
+            style={delay(index * 80)}
+          >
             {plan.recommended && <span className={s.planBadge}>Recomendado</span>}
             <h3>{plan.name}</h3>
             <p>{plan.audience}</p>
@@ -243,8 +251,8 @@ export function FinalSection() {
       <figure className={`${s.finalCard} ${s.finalCardRight}`} data-parallax="-0.08" aria-hidden="true">
         <Image src={MEDIA.laptop.image} alt="" fill sizes="220px" style={{ objectPosition: "50% 62%" }} />
       </figure>
-      <div className={s.finalCopy} data-reveal>
-        <h2 id="final-title">Tu próxima campaña puede empezar con <em>una sola idea.</em></h2>
+      <div className={`${s.finalCopy} ${CHRISTMAS_MODE ? seasonal.festiveFinal : ""}`} data-reveal>
+        <h2 id="final-title">{CHRISTMAS_MODE ? "Tu campaña de Navidad" : "Tu próxima campaña"} puede empezar con <em>una sola idea.</em></h2>
         <SessionCta />
       </div>
     </section>

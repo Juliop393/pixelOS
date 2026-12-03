@@ -2,6 +2,11 @@ import Link from "next/link"
 import { ArrowLeft, Check } from "lucide-react"
 import PricingPlans from "@/components/PricingPlans"
 import styles from "@/components/PricingPlans.module.css"
+import { CHRISTMAS_MODE } from "@/lib/seasonal"
+import ChristmasSnow from "@/components/seasonal/ChristmasSnow"
+import LogoMark from "@/components/seasonal/LogoMark"
+import NavLights from "@/components/seasonal/NavLights"
+import seasonal from "@/components/seasonal/Christmas.module.css"
 
 export default function PricingPage() {
   return (
@@ -9,15 +14,17 @@ export default function PricingPage() {
       <span className={styles.backdrop} aria-hidden="true" />
 
       <header className="navShell">
-        <nav className={`nav glass ${styles.nav}`} aria-label="Navegación">
+        <ChristmasSnow />
+        <nav className={`nav glass ${styles.nav} ${CHRISTMAS_MODE ? seasonal.festiveNav : ""}`} aria-label="Navegación">
           <Link className="logo" href="/">
-            <img className="logoMark" src="/pixelfm-logo-mark.webp" alt="" aria-hidden="true" />
+            <LogoMark />
             <span>Pixel<span>FM</span></span>
           </Link>
           <Link href="/dashboard" className={styles.backLink}>
             <ArrowLeft aria-hidden="true" />
             Volver al dashboard
           </Link>
+          <NavLights />
         </nav>
       </header>
 

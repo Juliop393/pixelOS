@@ -3,6 +3,11 @@
 import Link from "next/link"
 import type { MouseEvent } from "react"
 import { useToastAnchor } from "@/hooks/useToastAnchor"
+import { CHRISTMAS_MODE } from "@/lib/seasonal"
+import ChristmasSnow from "@/components/seasonal/ChristmasSnow"
+import LogoMark from "@/components/seasonal/LogoMark"
+import NavLights from "@/components/seasonal/NavLights"
+import seasonal from "@/components/seasonal/Christmas.module.css"
 import { useHasSession } from "./useHasSession"
 
 const LINKS = [
@@ -15,7 +20,7 @@ const LINKS = [
 export function Logo() {
   return (
     <Link className="logo" href="/" aria-label="PixelFM, inicio">
-      <img className="logoMark" src="/pixelfm-logo-mark.webp" alt="" aria-hidden="true" />
+      <LogoMark />
       <span>Pixel<span>FM</span></span>
     </Link>
   )
@@ -29,7 +34,8 @@ export default function LandingNav() {
 
   return (
     <header className="navShell">
-      <nav ref={navRef} className="nav glass" aria-label="Navegación principal">
+      <ChristmasSnow />
+      <nav ref={navRef} className={`nav glass ${CHRISTMAS_MODE ? seasonal.festiveNav : ""}`} aria-label="Navegación principal">
         <Logo />
         <div className="navLinks">
           {LINKS.map(({ href, label }) => <a href={href} key={href}>{label}</a>)}
@@ -54,6 +60,7 @@ export default function LandingNav() {
               </>}
           </div>
         </details>
+        <NavLights />
       </nav>
     </header>
   )

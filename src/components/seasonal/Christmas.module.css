@@ -1,0 +1,210 @@
+/* Christmas mode (src/lib/seasonal.ts). Visual only; every rule here is inert once the flag is off. */
+
+/* ── Snow ─────────────────────────────────────────────────────────── */
+
+/* Rendered inside the navbar shell (its own stacking layer): above the page, under the bar. */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .85;
+}
+
+/* ── Navbar ───────────────────────────────────────────────────────── */
+
+/* The lights hang below the bar and the hat peeks over it, so the bar must not clip. */
+.festiveNav.festiveNav {
+  overflow: visible;
+  border-color: rgba(233, 194, 122, .2);
+  box-shadow:
+    0 22px 58px rgba(0, 0, 0, .34),
+    0 18px 60px -22px rgba(233, 194, 122, .2),
+    inset 0 1px rgba(255, 240, 214, .12);
+}
+
+.lights.lights.lights {
+  height: 16px;
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: -9px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.lights svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.lights path {
+  fill: none;
+  stroke: rgba(74, 92, 70, .95);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.lights i {
+  --glow: rgba(244, 203, 129, .9);
+  width: 6px;
+  height: 9px;
+  position: absolute;
+  top: 7px;
+  left: var(--x);
+  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+  background: radial-gradient(circle at 40% 35%, #fff9ec 0 18%, var(--bulb) 55%);
+  box-shadow: 0 0 6px 1px var(--glow), 0 0 16px 2px var(--glow);
+  transform: translateX(-50%);
+  animation: twinkle var(--t) ease-in-out calc(var(--d) * -1) infinite;
+}
+
+.lights i::before {
+  content: "";
+  width: 4px;
+  height: 3px;
+  position: absolute;
+  top: -2px;
+  left: 1px;
+  border-radius: 1px;
+  background: #3f4a3a;
+}
+
+.lights i[data-color="gold"] { --bulb: #f2c46d; --glow: rgba(242, 196, 109, .75); }
+.lights i[data-color="cream"] { --bulb: #fff1d6; --glow: rgba(255, 236, 200, .7); }
+.lights i[data-color="ember"] { --bulb: #ef8758; --glow: rgba(239, 135, 88, .75); }
+.lights i[data-color="pine"] { --bulb: #6fbf8a; --glow: rgba(111, 191, 138, .65); }
+.lights i[data-color="berry"] { --bulb: #e4505a; --glow: rgba(228, 80, 90, .7); }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.05); }
+  50% { opacity: .5; filter: brightness(.8); }
+}
+
+/* ── Logo hat ─────────────────────────────────────────────────────── */
+
+.markWrap {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+
+.hat {
+  width: 68%;
+  position: absolute;
+  top: -31%;
+  left: 40%;
+  pointer-events: none;
+  transform: rotate(18deg);
+  transform-origin: 30% 80%;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45));
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────── */
+
+.holidayPill.holidayPill {
+  border-color: rgba(233, 194, 122, .4);
+  color: #f3dcb0;
+  background: linear-gradient(100deg, rgba(233, 194, 122, .12), rgba(215, 107, 69, .1));
+  box-shadow: 0 0 28px -8px rgba(233, 194, 122, .45);
+  transition: border-color .25s, box-shadow .25s, transform .25s;
+}
+
+.holidayPill.holidayPill:hover {
+  border-color: rgba(233, 194, 122, .62);
+  box-shadow: 0 0 34px -6px rgba(233, 194, 122, .6);
+  transform: translateY(-1px);
+}
+
+.holidayPill b { color: #ffe3a8; font-weight: 650; }
+.holidayPill svg { width: 13px; height: 13px; color: #f2c46d; flex: none; }
+.holidayDot { opacity: .45; }
+
+/* Warm gold from above, a touch of pine and berry at the sides: lifts the hero without flattening it. */
+.heroFestiveGlow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 30% at 50% 6%, rgba(242, 196, 109, .15), transparent 72%),
+    radial-gradient(28% 34% at 10% 32%, rgba(72, 140, 102, .13), transparent 72%),
+    radial-gradient(28% 34% at 90% 32%, rgba(228, 80, 90, .1), transparent 72%);
+}
+
+/* ── Pricing ──────────────────────────────────────────────────────── */
+
+.festiveKicker { color: #f2c46d; }
+
+.festiveLead {
+  margin: 14px 0 0;
+  color: #f3dcb0;
+  font-size: 15px;
+  font-weight: 560;
+}
+
+/* A thin frosted rim on every card. */
+.festivePlan::after {
+  content: "";
+  height: 1px;
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 226, .55), transparent);
+  pointer-events: none;
+}
+
+/* The recommended card gets a slow gold sheen on its border. */
+.festiveFeatured.festiveFeatured {
+  box-shadow:
+    0 44px 90px -20px rgba(0, 0, 0, .55),
+    0 0 90px -24px rgba(242, 196, 109, .38),
+    inset 0 1px rgba(255, 236, 222, .14);
+}
+
+.festiveFeatured::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 226, 160, .85) 50%, transparent 70%) 0 0 / 250% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: sheen 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sheen {
+  0% { background-position: 120% 0; }
+  60%, 100% { background-position: -20% 0; }
+}
+
+/* ── Final CTA ────────────────────────────────────────────────────── */
+
+.festiveFinal em {
+  background: linear-gradient(100deg, #ffe3a8 0%, #f2c46d 40%, #ec9a74 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Phones and reduced motion ────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .lights.lights.lights { left: 26px; right: 26px; bottom: -8px; }
+  .lights i { width: 5px; height: 7px; }
+  .festiveLead { font-size: 14px; }
+  .holidayPill.holidayPill { white-space: nowrap; }
+  .holidayLong { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lights i, .festiveFeatured::before { animation: none; }
+}

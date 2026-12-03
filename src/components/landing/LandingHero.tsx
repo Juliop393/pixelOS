@@ -4,13 +4,18 @@ import { Fraunces } from "next/font/google"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
-import { ArrowUpRight, Check, Play } from "lucide-react"
-import { FREE_CREDITS_COPY } from "@/lib/pricing-plans"
+import { ArrowUpRight, Check, Play, Sparkles } from "lucide-react"
+import { FREE_CREDITS_COPY, SUBSCRIPTION_PLANS, formatPrice } from "@/lib/pricing-plans"
+import { CHRISTMAS_MODE } from "@/lib/seasonal"
+import seasonal from "@/components/seasonal/Christmas.module.css"
 import HeroField from "./HeroField"
 import LandingVideo from "./LandingVideo"
 import { useHasSession } from "./useHasSession"
 import { MEDIA, posterOf, type MediaKey } from "./landing-data"
 import s from "./Landing.module.css"
+
+// Lowest real plan price, straight from the catalog (no promo figures).
+const FROM_PRICE = formatPrice(Math.min(...SUBSCRIPTION_PLANS.map((plan) => plan.monthlyPrice)))
 
 const display = Fraunces({ subsets: ["latin"], weight: "variable", axes: ["SOFT", "WONK", "opsz"], display: "swap" })
 
@@ -83,12 +88,15 @@ export default function LandingHero() {
         <i className={s.heroGrid} />
         <i className={s.heroGlow} />
         <i className={s.heroGlowCool} />
+        {CHRISTMAS_MODE && <i className={seasonal.heroFestiveGlow} />}
         <HeroField />
         <i className={s.heroSweep} />
       </div>
 
       <div className={s.heroCopy}>
-        <span className={s.pill}><i aria-hidden="true" />Imagen + Video para Meta Ads</span>
+        {CHRISTMAS_MODE
+          ? <a className={`${s.pill} ${seasonal.holidayPill}`} href="#precios"><Sparkles aria-hidden="true" /><b>Edición Navidad</b><span className={seasonal.holidayDot} aria-hidden="true">·</span><span><span className={seasonal.holidayLong}>Anuncios de temporada </span>desde US{FROM_PRICE}</span></a>
+          : <span className={s.pill}><i aria-hidden="true" />Imagen + Video para Meta Ads</span>}
         <h1 id="hero-title" className={display.className}>De tu producto a<br /> <span className={s.heroAccent}>anuncios listos</span> para probar<span className={s.heroPixel}>.</span></h1>
         <p>Crea imágenes y videos publicitarios con dirección creativa incluida. PixelFM convierte una idea o referencia en creativos listos para llevar a Meta Ads.</p>
         <div className={s.heroActions}>
