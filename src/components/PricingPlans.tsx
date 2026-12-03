@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { CREDIT_COST, CREDIT_RATES, SUBSCRIPTION_PLANS, formatPrice, isPlanCheckoutReady, planOutcome, type BillingInterval } from "@/lib/pricing-plans"
+import { CREDIT_RATES, SUBSCRIPTION_PLANS, formatPrice, isPlanCheckoutReady, type BillingInterval } from "@/lib/pricing-plans"
 import { useCheckoutCanceledNotice, useStripeCheckout } from "@/components/useStripeCheckout"
 import styles from "@/components/PricingPlans.module.css"
 import PlanChangeDialog from "@/components/PlanChangeDialog"
@@ -163,11 +163,6 @@ export default function PricingPlans({ initialInterval = "monthly" }: { initialI
             <p className={styles.credits}>
               <span className={styles.creditToken} aria-hidden="true"><i /><i /><i /><i /></span>
               {plan.monthlyCredits} créditos / mes
-            </p>
-
-            <p className={styles.outcome}>
-              {planOutcome(plan)}
-              {plan.adKits && <span> Unos {Math.floor(plan.monthlyCredits / (CREDIT_COST.video + 4 * CREDIT_COST.image))} kits de anuncio (1 Video Rápido + 4 imágenes).</span>}
             </p>
 
             <div className={styles.divider} />

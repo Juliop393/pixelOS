@@ -49,7 +49,8 @@ export const CREDIT_RATES = [
 
 export const videosFor = (credits: number) => Math.floor(credits / CREDIT_COST.video)
 
-export const formatPrice = (amount: number) => `$${amount}`
+/** Whole amounts as-is ($12), cents always with two decimals ($6.99). */
+export const formatPrice = (amount: number) => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`
 
 export type PlanId = "starter" | "growth" | "pro"
 
@@ -66,12 +67,10 @@ export interface SubscriptionPlan {
   note?: string
   /** One-line reminder of how the plan treats unused credits. */
   creditRule?: string
-  /** Kit = 1 video + 4 images. */
-  adKits?: number
   rollover: boolean
   /** Full list for the pricing pages. */
   features: string[]
-  /** Compact list for the landing, shown after credits and outcome. */
+  /** Compact list for the landing, shown after the monthly credits. */
   highlights: string[]
   landingCta: string
 }
@@ -81,15 +80,21 @@ const ROLLOVER = "Los créditos no usados pasan al siguiente mes"
 const ROLLOVER_CAP = "Acumulación máxima: una asignación mensual adicional"
 export const FORMATS = "Imágenes en 1:1, 4:5 y 9:16; videos en 9:16"
 
+/*
+ * Permanent prices since December 2026. The credit amounts must match migration
+ * 020 (credit_engine.grant_subscription_period), which is what really grants them;
+ * the internal ids stay starter / growth / pro ("Basic" is only the shown name).
+ */
 export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: "starter",
-    name: "Starter",
-    monthlyPrice: 19,
-    annualPrice: 190,
-    monthlyCredits: 120,
+    name: "Basic",
+    monthlyPrice: 6.99,
+    annualPrice: 69.99,
+    monthlyCredits: 60,
     audience: "Para emprendedores y pequeñas tiendas que producen anuncios algunas veces al mes.",
     recommended: false,
+    note: "La forma más económica de empezar.",
     creditRule: "Los créditos mensuales vencen al renovar.",
     rollover: false,
     features: [
@@ -101,37 +106,36 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
       EXTRA_CREDITS,
     ],
     highlights: ["Imágenes y videos con IA", "Modo Simple, Modo Pro y PixelIA", "Créditos mensuales sin acumulación"],
-    landingCta: "Empezar con Starter",
+    landingCta: "Empezar con Basic",
   },
   {
     id: "growth",
     name: "Growth",
-    monthlyPrice: 39,
-    annualPrice: 390,
-    monthlyCredits: 300,
+    monthlyPrice: 16.99,
+    annualPrice: 169.99,
+    monthlyCredits: 150,
     audience: "Para pymes y marketers que prueban anuncios cada semana.",
     recommended: true,
-    note: "2.5× más créditos que Starter por ~2× el precio.",
-    adKits: 18,
+    note: "2.5× los créditos de Basic, con acumulación.",
     rollover: true,
     features: [
-      "Todo lo incluido en Starter",
+      "Todo lo incluido en Basic",
       ROLLOVER,
       ROLLOVER_CAP,
       EXTRA_CREDITS,
     ],
-    highlights: ["Todo lo incluido en Starter", ROLLOVER, ROLLOVER_CAP],
+    highlights: ["Todo lo incluido en Basic", ROLLOVER, ROLLOVER_CAP],
     landingCta: "Elegir Growth",
   },
   {
     id: "pro",
     name: "Pro",
-    monthlyPrice: 89,
-    annualPrice: 890,
-    monthlyCredits: 720,
+    monthlyPrice: 38.99,
+    annualPrice: 389.99,
+    monthlyCredits: 380,
     audience: "Para media buyers, agencias pequeñas y equipos de mayor volumen.",
     recommended: false,
-    adKits: 45,
+    note: "Más créditos por cada dólar.",
     rollover: true,
     features: [
       "Todo lo incluido en Growth",
@@ -162,9 +166,6 @@ const CHECKOUT_READY: Record<PlanId, Record<BillingInterval, boolean>> = {
 }
 
 export const isPlanCheckoutReady = (plan: PlanId, interval: BillingInterval) => CHECKOUT_READY[plan][interval]
-
-export const planOutcome = (plan: SubscriptionPlan) =>
-  `Hasta ${videosFor(plan.monthlyCredits)} videos en Video Rápido o ${plan.monthlyCredits} imágenes al mes.`
 
 export type CreditPackId = "small" | "medium" | "large"
 

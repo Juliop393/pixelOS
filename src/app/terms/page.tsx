@@ -1,9 +1,16 @@
 import Link from "next/link"
 import { LegalPage } from "@/components/LegalPage"
+import { SUBSCRIPTION_PLANS } from "@/lib/pricing-plans"
+
+// Plan names and amounts come from the catalog, so the terms never quote other figures.
+const planCredits = SUBSCRIPTION_PLANS.map((plan) => `${plan.name} ${plan.monthlyCredits}`)
+const listed = `${planCredits.slice(0, -1).join(", ")} y ${planCredits[planCredits.length - 1]}`
+const withoutRollover = SUBSCRIPTION_PLANS.filter((plan) => !plan.rollover)
+const withRollover = SUBSCRIPTION_PLANS.filter((plan) => plan.rollover)
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Términos de Servicio de PixelFM" updatedAt="13 de noviembre de 2026">
+    <LegalPage title="Términos de Servicio de PixelFM" updatedAt="3 de diciembre de 2026">
       <section>
         <h2>1. ACEPTACIÓN</h2>
         <p>Al usar PixelFM aceptas estos términos. Si no estás de acuerdo, no uses el servicio.</p>
@@ -19,9 +26,9 @@ export default function TermsPage() {
         <ul>
           <li>Cada generación descuenta créditos de tu saldo: 1 crédito por imagen, 10 créditos por Video Rápido de 10 segundos y 20 créditos por Video Premium de 10 segundos.</li>
           <li>Al registrarte recibes 15 créditos gratuitos una sola vez. No se renuevan.</li>
-          <li>Cada plan entrega sus créditos una vez por mes: Starter 120, Growth 300 y Pro 720.</li>
-          <li>Starter: los créditos del mes que no uses vencen al renovarse el plan.</li>
-          <li>Growth y Pro: al renovarse el plan, los créditos del mes que no uses pasan al mes siguiente, hasta un máximo equivalente a una asignación mensual (300 en Growth y 720 en Pro). Los créditos trasladados vencen al terminar ese mes siguiente y no vuelven a trasladarse.</li>
+          <li>Cada plan entrega sus créditos una vez por mes: {listed}.</li>
+          <li>{withoutRollover.map((plan) => plan.name).join(" y ")}: los créditos del mes que no uses vencen al renovarse el plan.</li>
+          <li>{withRollover.map((plan) => plan.name).join(" y ")}: al renovarse el plan, los créditos del mes que no uses pasan al mes siguiente, hasta un máximo equivalente a una asignación mensual ({withRollover.map((plan) => `${plan.monthlyCredits} en ${plan.name}`).join(" y ")}). Los créditos trasladados vencen al terminar ese mes siguiente y no vuelven a trasladarse.</li>
           <li>Packs de créditos: los suscriptores con un plan activo pueden comprar packs de 60, 180 o 480 créditos. Cada pack es válido durante 12 meses desde la compra y se conserva, y puedes seguir usándolo, aunque cambies o canceles tu plan; al cumplirse ese plazo, los créditos que no hayas usado vencen.</li>
           <li>Se usan primero los créditos que vencen antes.</li>
           <li>Los créditos no son transferibles ni canjeables por dinero.</li>
