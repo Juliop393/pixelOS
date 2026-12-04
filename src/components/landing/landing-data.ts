@@ -36,28 +36,3 @@ export const FAQS = [
   { q: "¿Puedo usar mis propias imágenes?", a: "Sí. Puedes subir una referencia en JPG, PNG o WEBP de hasta 5 MB para que PixelFM mantenga tu producto y tu estilo." },
   { q: "¿Puedo usar los resultados para publicidad?", a: "Sí. Según nuestros términos, los creativos generados son tuyos. Revisa cada pieza antes de publicar: los resultados se generan con IA y pueden variar." },
 ]
-
-/** Who PixelFM is for: use cases only, never invented results or customers. */
-export const AUDIENCES = [
-  {
-    tag: "Para tiendas online",
-    title: "De una foto de producto a un anuncio",
-    text: "Sube la foto que ya tienes y conviértela en un creativo listo para el feed, sin montar una sesión de fotos.",
-  },
-  {
-    tag: "Para quienes anuncian en Meta Ads",
-    title: "Más variaciones, menos trabajo",
-    text: "Prueba ángulos, estilos y formatos de una misma idea y quédate con la versión que mejor encaje en tu campaña.",
-  },
-  {
-    tag: "Para profesionales de marketing",
-    title: "Creativos sin complicaciones",
-    text: "Imagen y video en un mismo estudio, con un solo saldo. Produce cada semana sin saltar entre herramientas.",
-  },
-] as const
-
-/**
- * Real customer testimonials for the "Creado para quienes venden" section.
- * Add only real quotes, with the customer's permission. While empty, nothing is shown.
- */
-export const TESTIMONIALS: readonly { quote: string; name: string; role: string }[] = []
