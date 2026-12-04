@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { CSSProperties } from "react"
 import { ArrowRight, Check, Clapperboard, ImageIcon, Plus, SlidersHorizontal, Sparkles, Zap } from "lucide-react"
+import AudienceSection from "./LandingAudience"
 import LandingVideo from "./LandingVideo"
 import SessionCta from "./SessionCta"
 import { CookiePreferencesLink } from "@/components/MetaPixel"
@@ -184,8 +185,11 @@ export function DirectionSection() {
   )
 }
 
+/** Pricing, opened by "Creado para quienes venden" so who it is for comes right before the plans. */
 export function PricingSection() {
   return (
+    <>
+    <AudienceSection />
     <section id="precios" className={s.section} aria-labelledby="pricing-title">
       <header className={s.intro} data-reveal>
         <span className={`${s.kicker} ${CHRISTMAS_MODE ? seasonal.festiveKicker : ""}`}>{CHRISTMAS_MODE ? "EDICIÓN NAVIDAD · PRECIOS SIMPLES" : "PRECIOS SIMPLES"}</span>
@@ -219,6 +223,7 @@ export function PricingSection() {
       <p className={s.planNote}>Un solo saldo para imágenes y videos · {CREDIT_RATES.join(" · ")}</p>
       <p className={s.planExtra}><b>¿Necesitas más créditos?</b> Puedes añadir packs a tu saldo sin cambiar de plan. Disponibles para suscriptores.</p>
     </section>
+    </>
   )
 }
 
