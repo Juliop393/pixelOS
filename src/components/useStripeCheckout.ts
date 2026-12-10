@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { PRICING_NEXT_PATH, authPath } from "@/lib/auth-next"
+import { readAdsConsent, trackInitiateCheckout } from "@/lib/meta-pixel"
+import { SUBSCRIPTION_PLANS } from "@/lib/pricing-plans"
 
 /*
  * One purchase flow for every buy button (plans and credit packs). The browser
@@ -57,10 +59,15 @@ export function useStripeCheckout(endpoint: CheckoutEndpoint) {
         window.location.assign(authPath("/login", PRICING_NEXT_PATH))
         return // Keep the button busy while the browser leaves.
       } else {
+        if (endpoint === "/api/stripe/checkout") {
+          const plan = SUBSCRIPTION_PLANS.find((item) => item.id === body.plan)
+          trackInitiateCheckout(body.plan, plan ? (body.interval === "annual" ? plan.annualPrice : plan.monthlyPrice) : null)
+        }
         const response = await fetch(endpoint, {
           method: "POST",
           headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          // adsConsent lets the server keep Meta attribution for the server-side Purchase (plans only).
+          body: JSON.stringify({ ...body, adsConsent: readAdsConsent() === "granted" }),
         })
         const result: unknown = await response.json().catch(() => null)
         const data = (result && typeof result === "object" ? result : {}) as Record<string, unknown>

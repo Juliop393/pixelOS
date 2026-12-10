@@ -6,6 +6,7 @@ import { getStripePriceId, isAnnualDeliveryConfigured, isStripePlan } from "@/li
 import { checkSlot, planSlot } from "@/lib/stripe-catalog"
 import { activeLivemode, getModeCustomer, getModeSubscriptions } from "@/lib/stripe-modes"
 import { createAdminClient } from "@/lib/supabase-admin"
+import { attributionMetadata } from "@/lib/meta-capi"
 
 export const runtime = "nodejs"
 
@@ -42,10 +43,12 @@ export async function POST(req: NextRequest) {
 
   let plan: unknown
   let interval: unknown
+  let adsConsent = false
   try {
     const body = await req.json()
     plan = body?.plan
     interval = body?.interval ?? "monthly"
+    adsConsent = body?.adsConsent === true
   } catch {
     return stripeJson({ error: "Cuerpo de solicitud inválido" }, 400)
   }
@@ -96,7 +99,8 @@ export async function POST(req: NextRequest) {
         client_reference_id: user.id,
         line_items: [{ price: priceId, quantity: 1 }],
         metadata,
-        subscription_data: { metadata },
+        // Meta attribution for the first-invoice Purchase (only with advertising consent; see meta-capi.ts).
+        subscription_data: { metadata: { ...metadata, ...attributionMetadata(req.headers, adsConsent, `${siteUrl}/pricing`) } },
         // Stripe fills {CHECKOUT_SESSION_ID}; the page verifies it server-side.
         success_url: `${siteUrl}/dashboard/subscription/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteUrl}/pricing?checkout=canceled`,

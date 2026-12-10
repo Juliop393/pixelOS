@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ArrowRight, CalendarClock, RotateCw, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
-import { META_PURCHASE_EVENT, queuePurchase } from "@/lib/meta-pixel"
+import { META_PURCHASE_EVENT } from "@/lib/meta-pixel"
 import { CREDIT_PACKS, CREDIT_PACK_RULES, type CreditPack } from "@/lib/pricing-plans"
 import styles from "./PackPurchaseCard.module.css"
 
@@ -46,8 +46,8 @@ async function verify(sessionId: string): Promise<State> {
     const status = data.status
     const modeOk = (data.mode === "live" && status !== "simulated") || (data.mode === "test" && status !== "applied")
     if (pack && pack.credits === data.credits && modeOk && (status === "simulated" || status === "applied" || status === "pending")) {
-      // Paid and verified by the server: a LIVE purchase counts once as the advertising conversion.
-      if (data.mode === "live") void queuePurchase(sessionId, data.purchase)
+      // Credit packs are bought by existing subscribers: not a new customer, so never a Meta
+      // "Purchase" (that conversion is the first paid subscription invoice, see meta-capi.ts).
       return { kind: "verified", pack, status }
     }
     return { kind: "unverified", reason: "error" }

@@ -5,6 +5,7 @@ import { getPackAmountCents, getStripePackByPrice, PACK_CURRENCY } from "@/lib/s
 import { getStripePriceInfo } from "@/lib/stripe-plans"
 import { idOf, syncSubscription } from "@/lib/stripe-subscriptions"
 import { createAdminClient } from "@/lib/supabase-admin"
+import { reportInvoicePurchase } from "@/lib/meta-capi"
 
 export const runtime = "nodejs"
 
@@ -326,6 +327,8 @@ async function handleEvent(admin: Admin, event: Stripe.Event): Promise<boolean> 
       const subscription = await syncSubscription(admin, subscriptionId)
       if (event.type === "invoice.paid" && event.data.object.id) {
         await grantInvoiceCredits(admin, event.data.object.id, event.livemode, subscription)
+        // Advertising conversion for a new paying subscriber (first invoice only). Never throws.
+        await reportInvoicePurchase(event.data.object, subscription, event.livemode)
       }
       return true
     }

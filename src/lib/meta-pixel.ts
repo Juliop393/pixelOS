@@ -1,5 +1,6 @@
 /*
- * Meta Pixel, kept minimal: PageView, CompleteRegistration and Purchase, after the visitor accepts advertising cookies.
+ * Meta Pixel, kept minimal: PageView, ViewContent (plans), CompleteRegistration, FirstGeneration (custom),
+ * InitiateCheckout and Purchase, after the visitor accepts advertising cookies.
  * Off unless NEXT_PUBLIC_META_PIXEL_ID is set (digits only); then nothing loads and no
  * consent prompt is shown. No personal data is ever sent: Meta reports the page URL with
  * every event, so pages whose URL can carry personal or sensitive data are never tracked.
@@ -155,7 +156,7 @@ const PURCHASE_PENDING_KEY = "pf_meta_purchase_pending"
 const PURCHASE_SENT_KEY = "pf_meta_purchases"
 const PURCHASE_PENDING_MS = 24 * 60 * 60 * 1000
 const PURCHASE_EVENT = "pf:meta-purchase"
-type PendingPurchase = { m: string; v: number; c: "USD"; t: number }
+type PendingPurchase = { m: string; v: number; c: "USD"; t: number; e?: string }
 
 function readList<T>(key: string, valid: (item: unknown) => item is T): T[] {
   try {
@@ -166,24 +167,30 @@ function readList<T>(key: string, valid: (item: unknown) => item is T): T[] {
   }
 }
 
+// Same id as the server-side Purchase (Conversions API), so Meta deduplicates the pair.
+const EVENT_ID = /^purchase_in_[A-Za-z0-9]{8,64}$/
+
 const isMarker = (item: unknown): item is string => typeof item === "string"
 const isPending = (item: unknown): item is PendingPurchase => {
   const p = item as PendingPurchase | null
   return !!p && typeof p.m === "string" && typeof p.v === "number" && Number.isFinite(p.v) && p.v > 0 &&
-    p.c === "USD" && typeof p.t === "number"
+    p.c === "USD" && typeof p.t === "number" && (p.e === undefined || EVENT_ID.test(p.e))
 }
 
 /** Called by the Checkout return views after their server verification confirmed a LIVE payment. */
 export async function queuePurchase(sessionId: string, purchase: unknown) {
   if (!META_PIXEL_ENABLED || readAdsConsent() !== "granted") return
-  const p = purchase as { value?: unknown; currency?: unknown } | null
+  const p = purchase as { value?: unknown; currency?: unknown; eventId?: unknown } | null
   if (!p || typeof p.value !== "number" || !Number.isFinite(p.value) || p.value <= 0 || p.currency !== "USD") return
   const marker = await accountMarker(sessionId)
   const sent = readList(PURCHASE_SENT_KEY, isMarker)
   const pending = readList(PURCHASE_PENDING_KEY, isPending)
   if (sent.includes(marker) || pending.some((item) => item.m === marker)) return
   try {
-    localStorage.setItem(PURCHASE_PENDING_KEY, JSON.stringify([...pending, { m: marker, v: p.value, c: "USD", t: Date.now() }].slice(-10)))
+    localStorage.setItem(PURCHASE_PENDING_KEY, JSON.stringify([...pending, {
+      m: marker, v: p.value, c: "USD", t: Date.now(),
+      ...(typeof p.eventId === "string" && EVENT_ID.test(p.eventId) ? { e: p.eventId } : {}),
+    }].slice(-10)))
   } catch {
     return
   }
@@ -205,7 +212,10 @@ export function flushPurchases(pathname: string, search: URLSearchParams) {
   } catch {
     return
   }
-  for (const item of due) window.fbq("track", "Purchase", { value: item.v, currency: item.c })
+  for (const item of due) {
+    if (item.e) window.fbq("track", "Purchase", { value: item.v, currency: item.c }, { eventID: item.e })
+    else window.fbq("track", "Purchase", { value: item.v, currency: item.c })
+  }
 }
 
 export const META_PURCHASE_EVENT = PURCHASE_EVENT
@@ -220,4 +230,34 @@ export function trackPageView(pathname: string, search: URLSearchParams) {
   lastTrackedUrl = url
   if (!isTrackableUrl(pathname, search)) return
   window.fbq("track", "PageView")
+  // Funnel diagnosis only (not an optimization goal): someone looked at the plans.
+  if (pathname === "/pricing" || pathname === "/dashboard/pricing") window.fbq("track", "ViewContent", { content_type: "product", content_name: "planes" })
+}
+
+/**
+ * InitiateCheckout: a signed-in user pressed a plan's buy button (before Stripe opens). Funnel
+ * diagnosis only; it is never a purchase. Value is the catalog price of the chosen plan.
+ */
+export function trackInitiateCheckout(plan: string, value: number | null) {
+  if (!META_PIXEL_ENABLED || !window.fbq || readAdsConsent() !== "granted") return
+  if (!isTrackableUrl(window.location.pathname, new URLSearchParams(window.location.search))) return
+  const data: Record<string, unknown> = { content_type: "product", content_ids: [plan], content_name: plan }
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) Object.assign(data, { value, currency: "USD" })
+  window.fbq("track", "InitiateCheckout", data)
+}
+
+/*
+ * FirstGeneration (custom event): the first successful creative of an account in this browser.
+ * Funnel diagnosis only. Kept once per account with a local hash marker, like CompleteRegistration.
+ */
+const FIRST_GENERATION_KEY = "pf_meta_first_generation"
+
+export async function trackFirstGeneration(userId: string) {
+  if (!META_PIXEL_ENABLED || !window.fbq || readAdsConsent() !== "granted") return
+  if (!isTrackableUrl(window.location.pathname, new URLSearchParams(window.location.search))) return
+  const marker = await accountMarker(userId)
+  const markers = readList(FIRST_GENERATION_KEY, isMarker)
+  if (markers.includes(marker)) return
+  try { localStorage.setItem(FIRST_GENERATION_KEY, JSON.stringify([...markers, marker].slice(-20))) } catch { return }
+  window.fbq("trackCustom", "FirstGeneration")
 }

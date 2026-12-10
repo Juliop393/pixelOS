@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { useCredits } from "@/lib/credits-context"
 import { notifyNoCredits } from "@/lib/recharge"
+import { trackFirstGeneration } from "@/lib/meta-pixel"
 
 export type Phase = "select" | "loading" | "result" | "error"
 export type GeneratedImage = { imageUrl: string; angle: string }
@@ -232,6 +233,8 @@ export function useCreativeGenerator() {
         angle: generationAngle,
       })
       setPhase("result")
+      // Funnel diagnosis for Meta: the first successful creative of this account (once, with consent).
+      if (session?.user?.id) void trackFirstGeneration(session.user.id)
 
       setSessionHistory((prev) => {
         const newHistory = [...newImages, ...prev]
