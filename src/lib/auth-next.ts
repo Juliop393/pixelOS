@@ -14,6 +14,16 @@ export function safeNextPath(value: string | null | undefined): string | null {
   return value && NEXT_PATHS.has(value) ? value : null
 }
 
+/**
+ * Cookie that carries the destination to /auth/callback (Google OAuth, and the email
+ * confirmation link of an account created to buy a plan). Cleared when next is null.
+ */
+export function authNextCookie(next: string | null, maxAgeSeconds: number, secure: boolean): string {
+  const safe = safeNextPath(next)
+  const attrs = `Path=/; SameSite=Lax${secure ? "; Secure" : ""}`
+  return safe ? `${AUTH_NEXT_COOKIE}=${encodeURIComponent(safe)}; Max-Age=${maxAgeSeconds}; ${attrs}` : `${AUTH_NEXT_COOKIE}=; Max-Age=0; ${attrs}`
+}
+
 /** /login or /register keeping a valid destination. */
 export function authPath(page: "/login" | "/register", next: string | null): string {
   const safe = safeNextPath(next)

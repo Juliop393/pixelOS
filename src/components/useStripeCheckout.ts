@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { PRICING_NEXT_PATH, authPath } from "@/lib/auth-next"
 import { readAdsConsent, trackInitiateCheckout } from "@/lib/meta-pixel"
+import { clearPendingPlan, savePendingPlan } from "@/lib/pending-plan"
 import { SUBSCRIPTION_PLANS } from "@/lib/pricing-plans"
 
 /*
@@ -55,7 +56,9 @@ export function useStripeCheckout(endpoint: CheckoutEndpoint) {
     try {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) {
-        // Signed out: sign in (or create an account) first, then come back to the plans.
+        // Signed out: sign in (or create an account) first, then come back to the plans,
+        // where the chosen plan is offered again (pending-plan.ts).
+        if (endpoint === "/api/stripe/checkout") savePendingPlan(body.plan, body.interval)
         window.location.assign(authPath("/login", PRICING_NEXT_PATH))
         return // Keep the button busy while the browser leaves.
       } else {
@@ -73,9 +76,12 @@ export function useStripeCheckout(endpoint: CheckoutEndpoint) {
         const data = (result && typeof result === "object" ? result : {}) as Record<string, unknown>
 
         if (response.ok && isStripeCheckoutUrl(data.url)) {
+          // Checkout started: a remembered plan choice is done (also when another plan was picked).
+          if (endpoint === "/api/stripe/checkout") clearPendingPlan()
           window.location.assign(data.url)
           return // Keep the button busy while the browser leaves.
         }
+        if (endpoint === "/api/stripe/checkout" && response.status === 409 && data.code === "subscription_exists") clearPendingPlan()
         toast.error(messageFor(response.status, data.code), { id: TOAST_ID })
       }
     } catch {

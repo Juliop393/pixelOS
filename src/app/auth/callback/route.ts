@@ -1,6 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr"
 import { NextRequest, NextResponse } from "next/server"
-import { AUTH_NEXT_COOKIE, safeNextPath } from "@/lib/auth-next"
+import { AUTH_NEXT_COOKIE, AUTH_NEXT_PARAM, safeNextPath } from "@/lib/auth-next"
 
 export const dynamic = "force-dynamic"
 
@@ -75,16 +75,13 @@ function createRedirect(request: NextRequest, pathname: string, search = "") {
   )
 }
 
-function redirectToLoginWithError(request: NextRequest) {
-  return createRedirect(request, "/login", "?oauth_error=callback")
+// A failed exchange (e.g. an email link opened in another browser) keeps the allowlisted destination.
+function redirectToLoginWithError(request: NextRequest, next: string | null) {
+  return createRedirect(request, "/login", `?oauth_error=callback${next ? `&${AUTH_NEXT_PARAM}=${encodeURIComponent(next)}` : ""}`)
 }
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code")
-
-  if (!code) {
-    return redirectToLoginWithError(request)
-  }
 
   // Back to where sign-in was asked for (only allowlisted internal paths), else the dashboard.
   let next: string | null = null
@@ -92,6 +89,10 @@ export async function GET(request: NextRequest) {
     next = safeNextPath(decodeURIComponent(request.cookies.get(AUTH_NEXT_COOKIE)?.value ?? ""))
   } catch {
     next = null
+  }
+
+  if (!code) {
+    return redirectToLoginWithError(request, next)
   }
   const response = createRedirect(request, next ?? "/dashboard")
   response.cookies.set({ name: AUTH_NEXT_COOKIE, value: "", maxAge: 0, path: "/" })
@@ -116,10 +117,10 @@ export async function GET(request: NextRequest) {
 
   if (error || !data.session) {
     console.error(
-      "Google OAuth callback failed:",
+      "Auth callback failed:",
       error?.message ?? "Session missing after code exchange"
     )
-    return redirectToLoginWithError(request)
+    return redirectToLoginWithError(request, next)
   }
 
   return response

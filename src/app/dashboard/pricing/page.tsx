@@ -1,4 +1,5 @@
 import CreditPacks from "@/components/CreditPacks"
+import PendingPlanPrompt from "@/components/PendingPlanPrompt"
 import PricingPlans from "@/components/PricingPlans"
 import styles from "@/components/PricingPlans.module.css"
 
@@ -10,6 +11,7 @@ export default function DashboardPricingPage() {
         <h1>Planes y créditos</h1>
         <p>Elige el plan que acompañe el ritmo de tus campañas.</p>
       </div>
+      <PendingPlanPrompt />
       <PricingPlans />
 
       <section id="recargar" className={styles.packsSection} aria-labelledby="packs-title">

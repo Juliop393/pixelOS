@@ -8,7 +8,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { FREE_SIGNUP_CREDITS } from "@/lib/pricing-plans"
 import { supabase } from "@/lib/supabase"
-import { AUTH_NEXT_COOKIE, AUTH_NEXT_PARAM, authPath, safeNextPath } from "@/lib/auth-next"
+import { AUTH_NEXT_PARAM, authNextCookie, authPath, safeNextPath } from "@/lib/auth-next"
 import { useToastAnchor } from "@/hooks/useToastAnchor"
 import s from "./Auth.module.css"
 import { CAPTCHA_MESSAGES, isCaptchaError, useTurnstile } from "./useTurnstile"
@@ -60,7 +60,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
       setNextPath(next)
 
       if (oauthError === "callback") {
-        setError("No pudimos iniciar sesión con Google. Inténtalo nuevamente.")
+        // The callback serves Google and email confirmation links (a link opened in another browser lands here).
+        setError("No pudimos completar el inicio de sesión. Si ya confirmaste tu correo, inicia sesión aquí.")
       }
 
       if (isRegister) return
@@ -94,9 +95,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
     try {
       // The OAuth callback reads this short-lived cookie (validated again on the server) to return here.
-      document.cookie = nextPath
-        ? `${AUTH_NEXT_COOKIE}=${encodeURIComponent(nextPath)}; Max-Age=600; Path=/; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`
-        : `${AUTH_NEXT_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`
+      document.cookie = authNextCookie(nextPath, 600, window.location.protocol === "https:")
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -136,7 +135,16 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
     try {
       if (isRegister) {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken: captcha.token } })
+        // Creating an account to buy a plan: the confirmation link goes through /auth/callback
+        // (already an allowed Supabase redirect), which reads this cookie to return to the plans.
+        // Without a destination the sign-up stays exactly as before.
+        const emailRedirectTo = nextPath ? `${window.location.origin}/auth/callback` : undefined
+        if (nextPath) document.cookie = authNextCookie(nextPath, 24 * 60 * 60, window.location.protocol === "https:")
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { captchaToken: captcha.token, ...(emailRedirectTo ? { emailRedirectTo } : {}) },
+        })
         if (error) throw error
 
         // Con la protección contra enumeración, Supabase puede devolver éxito
